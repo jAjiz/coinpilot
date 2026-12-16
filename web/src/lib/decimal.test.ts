@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   compare,
   formatMoney,
+  formatPrice,
   formatPercent,
   parseDecimal,
   subtract,
@@ -55,3 +56,17 @@ test("formatPercent shows the canonical value", () => {
   expect(formatPercent("1.0")).toBe("1 %");
   expect(formatPercent("12.50")).toBe("12.5 %");
 });
+
+test.each([
+  ["87123.4", "€87,123.40"],
+  ["1", "€1.00"],
+  ["0.5", "€0.50"],
+  ["0.1234", "€0.1234"],
+  ["0.0000123", "€0.0000123"],
+  ["2.34567", "€2.34567"],
+])(
+  "formatPrice(%j) keeps every digit Kraken gave, at least cents",
+  (value, expected) => {
+    expect(formatPrice(value, "EUR")).toBe(expected);
+  },
+);
