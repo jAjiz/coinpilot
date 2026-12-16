@@ -1,7 +1,7 @@
 name: Release
 
-# An image for every commit on main whose CI passed. Deploying it is a separate,
-# deliberate step (deploy.yml).
+# An image for every commit on main whose CI passed. Its completion starts the Deploy
+# workflow (deploy.yml), which waits for approval before deploying it.
 on:
   workflow_run:
     workflows: [CI]

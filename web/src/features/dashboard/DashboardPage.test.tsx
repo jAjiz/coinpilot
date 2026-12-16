@@ -146,6 +146,26 @@ test("each row shows the amount held and its market value", async () => {
   expect(within(rowOf("Cash")).getByText("€100.00")).toBeInTheDocument();
 });
 
+test("each asset row shows its price", async () => {
+  renderAt(
+    "/",
+    platform({
+      snapshot: snapshot({
+        holdings: [
+          held("BTC", { price: "87123.4", value: "325", weight_pct: "32.5" }),
+          held("DOT", { amount: "4", value: null, price: null }),
+        ],
+      }),
+    }).handlers,
+  );
+  const btc = await screen.findByRole("listitem", { name: "BTC" });
+  expect(btc.querySelector('[data-slot="price"]')).toHaveTextContent(
+    "€87,123.40",
+  );
+  expect(rowOf("DOT").querySelector('[data-slot="price"]')).toBeNull();
+  expect(rowOf("Cash").querySelector('[data-slot="price"]')).toBeNull();
+});
+
 test("rows drifted past the threshold are highlighted", async () => {
   renderAt("/", platform().handlers);
   await screen.findByRole("listitem", { name: "BTC" });
