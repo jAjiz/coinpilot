@@ -100,8 +100,14 @@ platform's last 100 log lines, and nothing else changes: roll back.
 
 The Deploy workflow (`.github/workflows/deploy.yml`) does the same from GitHub → Actions,
 with manual approval through the `production` environment: it copies the `deploy/` files
-and runs `deploy.sh` over SSH. The included one connects to a Google Cloud VM, with
-Workload Identity Federation and IAP. For another host, replace its authentication and
+and runs `deploy.sh` over SSH. It starts by itself after each Release run that pushed an
+image, with that commit's SHA, and waits for a reviewer to approve it (Actions → the run →
+Review deployments); a run left unapproved is cancelled after 30 days. Only one deploy
+runs at a time: a newer run waiting for its turn replaces an older one that had not
+started. It can still be run by hand with any SHA, or for a rollback.
+
+The included workflow connects to a Google Cloud VM, with Workload Identity Federation and
+IAP. For another host, replace its authentication and
 SSH steps; the command it runs stays the same.
 
 ---
