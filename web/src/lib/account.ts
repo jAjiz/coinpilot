@@ -22,6 +22,7 @@ export type AllocationRow = {
   kind: "asset" | "cash";
   asset: string;
   amount: string | null;
+  price: string | null;
   value: string | null;
   weight: string | null;
   target: string | null;
@@ -57,6 +58,7 @@ export function allocationRows(
         kind: "asset",
         asset: h.asset,
         amount: h.amount,
+        price: h.price,
         value: h.value,
         weight: h.weight_pct,
         target: h.target_pct,
@@ -68,6 +70,7 @@ export function allocationRows(
     kind: "cash",
     asset: "Cash",
     amount: null,
+    price: null,
     value: portfolio.cash,
     weight: portfolio.cash_weight_pct,
     target: portfolio.cash_target_pct,
