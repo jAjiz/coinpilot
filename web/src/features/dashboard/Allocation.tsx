@@ -5,6 +5,7 @@ import {
   formatAmount,
   formatMoney,
   formatPercent,
+  formatPrice,
 } from "@/lib/decimal";
 import { cn } from "cn";
 
@@ -57,7 +58,14 @@ function Row({ row, fiat }: { row: AllocationRow; fiat: string }) {
       className="flex flex-col gap-2 rounded-lg border p-3"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold">{row.asset}</span>
+        <span className="flex items-baseline gap-2">
+          <span className="font-semibold">{row.asset}</span>
+          {row.price !== null && (
+            <span data-slot="price" className="text-sm text-muted-foreground">
+              {formatPrice(row.price, fiat)}
+            </span>
+          )}
+        </span>
         {row.drift !== null && (
           <span
             className={cn(
