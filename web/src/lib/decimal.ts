@@ -37,6 +37,19 @@ export function formatMoney(value: string, fiat: string): string {
   return format.format(value as unknown as number);
 }
 
+// A unit price keeps every digit Kraken gave, so a coin worth a fraction of a
+// cent does not read as €0.00; at least the currency's cents are shown.
+export function formatPrice(value: string, fiat: string): string {
+  const places = (canonical(Big(value)).split(".")[1] ?? "").length;
+  const format = new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: fiat,
+    currencyDisplay: "narrowSymbol",
+    maximumFractionDigits: Math.max(places, 2),
+  });
+  return format.format(value as unknown as number);
+}
+
 // Every digit Kraken gave, without the trailing zeros of its fixed places.
 export function formatAmount(value: string): string {
   return canonical(Big(value));
