@@ -1,9 +1,15 @@
 name: Deploy
 
-# Run by hand: Actions → Deploy → Run workflow. A deploy names the full commit SHA of an
-# image the Release workflow built; a rollback names nothing and starts the release
-# before the current one (runbook: docs/operations.md).
+# Starts by itself once the Release workflow has pushed the image of a commit on main, and
+# waits for approval in the production environment before touching the host. Also run by
+# hand: Actions → Deploy → Run workflow. A deploy names the full commit SHA of an image the
+# Release workflow built; a rollback names nothing and starts the release before the
+# current one (runbook: docs/operations.md).
 on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       action:
@@ -27,19 +33,21 @@ permissions:
 
 jobs:
   deploy:
-    name: ${{ inputs.action }}
+    name: ${{ inputs.action || 'deploy' }}
+    # After a release, only when it pushed an image.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment: production
 
     env:
-      ACTION: ${{ inputs.action }}
-      TAG: ${{ inputs.tag }}
+      ACTION: ${{ inputs.action || 'deploy' }}
+      TAG: ${{ inputs.tag || github.event.workflow_run.head_sha }}
       VM: ${{ secrets.GCP_VM }}
       ZONE: ${{ secrets.GCP_ZONE }}
 
     steps:
       - name: Check the tag
-        if: inputs.action == 'deploy'
+        if: env.ACTION == 'deploy'
         run: |
           [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "tag must be a full commit SHA"; exit 1; }
           docker manifest inspect "ghcr.io/jajiz/coinpilot:$TAG" > /dev/null
