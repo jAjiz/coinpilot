@@ -46,3 +46,15 @@ updates:
     ignore:
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+
+  # Hook revs in .pre-commit-config.yaml. The ruff hook must match the ruff pin
+  # in requirements-dev.txt, which the pip entry above bumps.
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    assignees:
+      - jAjiz
+    groups:
+      pre-commit-minor-patch:
+        update-types: ["minor", "patch"]
